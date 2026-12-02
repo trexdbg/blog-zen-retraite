@@ -148,7 +148,8 @@ test("legacy unreviewed commercial links become plain text and never trigger dis
 
 test("approved affiliate snapshot is unique, time-bounded and tied to the agent's reviewed products", async () => {
   const snapshot = JSON.parse(await readFile(path.join(rootDir, "data/affiliate-approved-products.json"), "utf8"));
-  assert.equal(snapshot.products.length, 44);
+  assert.ok(snapshot.products.length >= 44, "le catalogue historique ne doit pas disparaître silencieusement");
+  assert.ok(snapshot.products.some(p => p.id === "murdoku-original-tome-1-fr" && p.asin === "2226516689"), "la référence Murdoku validée doit être présente");
   assert.equal(snapshot.affiliate_tag, "zenretraite11-21");
   assert.equal(new Set(snapshot.products.map((p) => p.asin)).size, snapshot.products.length);
   for (const product of snapshot.products) {
