@@ -148,7 +148,8 @@ test("legacy unreviewed commercial links become plain text and never trigger dis
 
 test("approved affiliate snapshot is unique, time-bounded and tied to the agent's reviewed products", async () => {
   const snapshot = JSON.parse(await readFile(path.join(rootDir, "data/affiliate-approved-products.json"), "utf8"));
-  assert.equal(snapshot.products.length, 44);
+  assert.ok(snapshot.products.length >= 44, "le catalogue historique ne doit pas disparaître silencieusement");
+  assert.ok(snapshot.products.some(p => p.id === "murdoku-original-tome-1-fr" && p.asin === "2226516689"), "la référence Murdoku validée doit être présente");
   assert.equal(snapshot.affiliate_tag, "zenretraite11-21");
   assert.equal(new Set(snapshot.products.map((p) => p.asin)).size, snapshot.products.length);
   for (const product of snapshot.products) {
@@ -244,7 +245,7 @@ test("static build preserves every archived article and adds the about page to t
   assert.ok(homeArticles.every((entry) => typeof entry.image === "string" && /^(https?:\/\/|\/)/.test(entry.image)), "all published articles need a valid image reference");
   assert.ok(homeArticles.every((entry) => typeof entry.fallback_image === "string" && entry.fallback_image.endsWith(".svg")), "a locally hosted illustration must back up every article");
   for (const entry of homeArticles.filter((entry) => entry.image.includes("/assets/images/editorial-"))) {
-    const file = path.join(rootDir, "assets", "images", path.basename(new URL(entry.image).pathname));
+    const file = path.join(rootDir, "assets", "images", path.basename(new URL(entry.image, "https://zen-retraite.fr").pathname));
     assert.match(await readFile(file, "utf8"), /^<svg /, `missing illustration for ${entry.id}`);
   }
   // Tous les guides restent accessibles par la recherche, mais l'accueil
