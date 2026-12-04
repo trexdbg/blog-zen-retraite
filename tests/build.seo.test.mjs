@@ -245,7 +245,7 @@ test("static build preserves every archived article and adds the about page to t
   assert.ok(homeArticles.every((entry) => typeof entry.image === "string" && /^(https?:\/\/|\/)/.test(entry.image)), "all published articles need a valid image reference");
   assert.ok(homeArticles.every((entry) => typeof entry.fallback_image === "string" && entry.fallback_image.endsWith(".svg")), "a locally hosted illustration must back up every article");
   for (const entry of homeArticles.filter((entry) => entry.image.includes("/assets/images/editorial-"))) {
-    const file = path.join(rootDir, "assets", "images", path.basename(new URL(entry.image).pathname));
+    const file = path.join(rootDir, "assets", "images", path.basename(new URL(entry.image, "https://zen-retraite.fr").pathname));
     assert.match(await readFile(file, "utf8"), /^<svg /, `missing illustration for ${entry.id}`);
   }
   // Tous les guides restent accessibles par la recherche, mais l'accueil
